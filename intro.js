@@ -35,7 +35,7 @@ function piece(i){
  el.className='part free'
  el.style.left=c*100/3+'%'
  el.style.top=r*50+'%'
- el.innerHTML=`<svg viewBox="0 0 450 484"><clipPath id="cut${i}"><path d="${d}"/></clipPath>
+ el.innerHTML=`<svg viewBox="-100 -100 650 684" preserveAspectRatio="none"><clipPath id="cut${i}"><path d="${d}"/></clipPath>
  <g clip-path="url(#cut${i})"><image href="assets/blue%20texture.png" x="${-x}" y="${-y}" width="1350" height="968" preserveAspectRatio="xMidYMid slice"/>
  <image href="assets/text%20sixpieces.png" x="${-x}" y="${-y}" width="1350" height="968"/>
  <path d="${d}" fill="none" stroke="#ffffff42" stroke-width="3"/></g></svg>`
@@ -95,25 +95,42 @@ async function start(){
  p.style.zIndex=7
  p.setAttribute('aria-label','Drag the last piece into place or press Enter')
  drawHint(p)
- let origin
+ let origin,frame
+ function paintDrag(){
+  frame=0
+  const {dx,dy}=origin
+  p.style.transform='rotate(1.84deg) translate3d('+dx+'px,'+dy+'px,0) rotate(-1.84deg) '+offsets[5]+' rotate('+(-positions[5][2])+'deg)'
+ }
  p.onpointerdown=e=>{
- if(origin)return
- p.getAnimations().forEach(a=>a.cancel())
- p.setPointerCapture(e.pointerId)
- origin=[e.clientX,e.clientY]
- $('.hint').hidden=true
+  if(origin||p.disabled||!e.isPrimary||e.button!==0)return
+  e.preventDefault()
+  p.getAnimations().forEach(a=>a.cancel())
+  p.setPointerCapture(e.pointerId)
+  origin={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}
+  p.classList.add('dragging')
+  p.querySelector('.hint').hidden=true
  }
  p.onpointermove=e=>{
- if(!origin||!p.hasPointerCapture(e.pointerId))return
- const dx=e.clientX-origin[0],dy=e.clientY-origin[1]
- p.style.transform='rotate(1.84deg) translate('+dx+'px,'+dy+'px) rotate(-1.84deg) '+offsets[5]+' rotate('+(-positions[5][2])+'deg)'
+  if(!origin||origin.id!==e.pointerId)return
+  origin.dx=e.clientX-origin.x
+  origin.dy=e.clientY-origin.y
+  if(!frame)frame=requestAnimationFrame(paintDrag)
  }
- p.onlostpointercapture=()=>{
- if(!origin)return
- origin=null
- const b=board.getBoundingClientRect(),s=p.getBoundingClientRect()
- const ok=Math.hypot(s.x+s.width/2-b.x-b.width*.83,s.y+s.height/2-b.y-b.height*.73)<s.width*.52
- if(ok)finish(p,id)
+ function release(e){
+  if(!origin||origin.id!==e.pointerId)return
+  cancelAnimationFrame(frame)
+  frame=0
+  if(e.type==='pointerup'){
+   origin.dx=e.clientX-origin.x
+   origin.dy=e.clientY-origin.y
+   paintDrag()
+  }
+  origin=null
+  p.classList.remove('dragging')
+  if(id!==generation)return
+  const b=board.getBoundingClientRect(),s=p.getBoundingClientRect()
+  const ok=Math.hypot(s.x+s.width/2-b.x-b.width*.83,s.y+s.height/2-b.y-b.height*.73)<s.width*.52
+  if(e.type==='pointerup'&&ok)finish(p,id)
  else{
  const from=p.style.transform
  p.style.transform=offsets[5]
@@ -121,7 +138,8 @@ async function start(){
  $('.hint').hidden=false
  }
  }
- p.onclick=e=>{if(e.detail===0)finish(p,id)}
+ p.onpointerup=p.onpointercancel=p.onlostpointercapture=release
+ p.onclick=e=>{if(!origin&&!p.disabled&&e.detail===0)finish(p,id)}
 }
 async function finish(p,id){
  p.disabled=true
