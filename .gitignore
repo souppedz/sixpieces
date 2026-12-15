@@ -1,0 +1,13 @@
+# Local project files and generated output
+/.local/
+node_modules/
+*.zip
+/.github/modernize/.runtime/
+
+# Environment and editor settings
+.env
+.env.*
+!.env.example
+.vscode/
+.DS_Store
+Thumbs.db
