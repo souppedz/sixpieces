@@ -1,27 +1,44 @@
-﻿const $=s=>document.querySelector(s)
+const $=s=>document.querySelector(s)
 const main=$('main'), intro=$('#intro'), board=$('#board'), tray=$('#tray')
 const mark=$('.mark'), walk=$('.walk')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const legs=walk.querySelectorAll('.leg')
+const legs=Array.from(walk.querySelectorAll('.leg'),leg=>({
+ leg, direction:leg.matches('.rear-far,.front-near')?1:-1
+}))
 function draw(phase=0){
- for(const leg of legs){
-  const diagonal=leg.matches('.rear-far,.front-near')?1:-1
-  leg.style.transform='rotate('+diagonal*phase*23+'deg)'
+ for(const {leg,direction} of legs){
+  leg.style.transform='rotate('+direction*phase*23+'deg)'
  }
  walk.firstElementChild.style.transform='translateY('+(-Math.abs(phase)*3)+'%)'
 }
 const pause=t=>new Promise(resolve=>setTimeout(resolve,reduced?0:t))
-const move=(el,frames,duration,delay=0)=>el.animate(frames,{duration:reduced?1:duration,delay:reduced?0:delay,easing:'cubic-bezier(.36,0,.18,1)',fill:'both'})
+// Keep intro cleanup independent of page animations.
+const animations=new Set()
+function animate(el,frames,options){
+ const animation=el.animate(frames,options)
+ animations.add(animation)
+ return animation
+}
+function resetAnimations(){
+ for(const animation of animations)animation.cancel()
+ animations.clear()
+}
+const move=(el,frames,duration,delay=0)=>animate(el,frames,{duration:reduced?1:duration,delay:reduced?0:delay,easing:'cubic-bezier(.36,0,.18,1)',fill:'both'})
 let generation=0
 function enter(){
  generation++
  $('#home').classList.remove('revealing')
  intro.hidden=true
  main.inert=false
- document.getAnimations().forEach(a=>a.cancel())
+ resetAnimations()
+ tray.replaceChildren()
  draw()
 }
+$('#replay').hidden=false
 $('#skip').onclick=enter
+document.addEventListener('keydown',event=>{
+ if(main.inert && event.key==='Escape')enter()
+})
 $('#replay').onclick=start
 // Each shared edge is traversed in opposite directions by its two neighbours.
 function edge(x,y,dx,dy,bump){
@@ -36,7 +53,7 @@ function piece(i){
  el.style.left=c*100/3+'%'
  el.style.top=r*50+'%'
  el.innerHTML=`<svg viewBox="-100 -100 650 684" preserveAspectRatio="none"><clipPath id="cut${i}"><path d="${d}"/></clipPath>
- <g clip-path="url(#cut${i})"><image href="assets/blue%20texture.png" x="${-x}" y="${-y}" width="1350" height="968" preserveAspectRatio="xMidYMid slice"/>
+ <g clip-path="url(#cut${i})"><image href="assets/blue.webp" x="${-x}" y="${-y}" width="1350" height="968" preserveAspectRatio="xMidYMid slice"/>
  <image href="assets/text%20sixpieces.png" x="${-x}" y="${-y}" width="1350" height="968"/>
  <path d="${d}" fill="none" stroke="#ffffff42" stroke-width="3"/></g></svg>`
  tray.append(el)
@@ -44,11 +61,14 @@ function piece(i){
 }
 async function start(){
  const id=++generation
+ resetAnimations()
+ $('#home').classList.remove('revealing')
  window.scrollTo({top:0,behavior:'instant'})
  main.inert=true
  intro.hidden=false
  tray.replaceChildren()
  const parts=Array.from({length:6},(_,i)=>piece(i))
+ parts[5].disabled=true
  // Measure the free space in puzzle-piece units on each side.
  const side=Math.max(0,(innerWidth/board.offsetWidth-1)*1.5-1.49)
  const end=Math.max(0,innerHeight/board.offsetHeight-2.25)
@@ -91,6 +111,7 @@ async function start(){
  const p=parts[5]
  p.getAnimations().forEach(a=>a.cancel())
  p.style.transform=offsets[5]
+ p.disabled=false
  p.classList.add('ready')
  p.style.zIndex=7
  p.setAttribute('aria-label','Drag the last piece into place or press Enter')
@@ -169,15 +190,16 @@ async function finish(p,id){
  for(const el of document.querySelectorAll('header,#home footer')){
   move(el,[{opacity:0},{opacity:1}],780,2700)
  }
- const stride=walk.animate([{transform:'translateX(calc(50vw + 55%))'},{transform:'translateX(0)'}],
+ const stride=animate(walk,[{transform:'translateX(calc(50vw + 55%))'},{transform:'translateX(0)'}],
   {duration:2100,delay:1450,fill:'both',easing:'cubic-bezier(.32,.35,.68,1)'})
  await pause(880)
  if(id!==generation)return
  intro.hidden=true
  home.classList.remove('revealing')
- function tick(now){
+ function tick(){
  if(id!==generation)return
- const elapsed=Math.max(0,stride.currentTime-1450)
+ const elapsed=stride.currentTime-1450
+ if(elapsed<0){requestAnimationFrame(tick);return}
  if(elapsed>=2100||reduced){enter();return}
  const phase=Math.sin(elapsed/64)*Math.min(1,(2100-elapsed)/350)
  draw(phase)
@@ -228,7 +250,7 @@ function drawHint(piece){
   const length=path.getTotalLength()+4
   path.style.strokeDasharray=length+' '+length
   duration=duration||Math.max(35,length*2.1)
-  path.animate([{strokeDashoffset:length},{strokeDashoffset:0}],
+  animate(path,[{strokeDashoffset:length},{strokeDashoffset:0}],
    {duration,delay,fill:'both',easing:'ease-in-out'})
   delay+=duration+9
  }
@@ -237,4 +259,3 @@ function drawHint(piece){
  trace(hint.lastChild,'M5 4C42 3 71 20 39 54',390)
  trace(hint.lastChild,'M34 36Q35 47 39 55L57 46',170)
 }
-

@@ -3,11 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Six Pieces</title>
+<meta name="description" content="Six Pieces is an independent apparel label by two friends. Play our six-piece puzzle and follow our first launch.">
+<meta name="theme-color" content="#032029">
+<link rel="preload" as="image" href="assets/blue.webp">
+<link rel="preload" as="font" href="assets/plus-jakarta-sans-normal.woff2" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/mascot.svg">
 <link rel="stylesheet" href="style.css">
 <body>
-<main inert>
-<header><a href="#home"><img src="assets/logo.png" alt="Six Pieces"></a><nav><a href="#about">About</a><a href="#launch">Our first launch</a></nav></header>
+<main>
+<header><a href="#home"><img src="assets/logo.webp" alt="Six Pieces"></a><nav><a href="#about">About</a><a href="#launch">Our first launch</a></nav></header>
 <section id="home">
 <div class="mark"><img src="assets/text%20sixpieces.png" alt="Six"><img src="assets/text%20sixpieces.png" alt="Pieces"><div class="walk"><svg role="img" aria-label="Six Pieces dog" width="500" height="249" viewBox="0 0 500 249" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_g_193_124)">
@@ -28,29 +32,25 @@
 </g>
 <defs>
 <filter id="filter0_g_193_124" x="0" y="4.8136" width="488.032" height="243.626" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
 <feTurbulence type="fractalNoise" baseFrequency="0.99900001287460327 0.99900001287460327" numOctaves="3" seed="5108" />
-<feDisplacementMap in="shape" scale="8" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
-<feMerge result="effect1_texture_193_124">
-<feMergeNode in="displacedImage"/>
-</feMerge>
+<feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+
 </filter>
 </defs>
 </svg>
 </div></div>
-<footer><button id="replay"><img class="icon" aria-hidden="true" alt="" src="assets/replay.svg"> Replay puzzle</button><a href="#about" aria-label="Scroll down"><img class="icon" aria-hidden="true" alt="" src="assets/arrow_downward.svg"></a><a href="https://www.instagram.com/six___pieces/">@six___pieces</a></footer>
+<footer><button id="replay" hidden><img class="icon" aria-hidden="true" alt="" src="assets/replay.svg"> Replay puzzle</button><a href="#about" aria-label="Scroll down"><img class="icon" aria-hidden="true" alt="" src="assets/arrow_downward.svg"></a><a href="https://www.instagram.com/six___pieces/">@six___pieces</a></footer>
 </section>
 <div class="preview">
 <div class="unreleased" inert aria-hidden="true">
 <section id="about">
-<img src="assets/house.webp" alt="Sunlit campus courtyard">
+<img src="assets/courtyard.webp" loading="lazy" decoding="async" fetchpriority="low" alt="Sunlit campus courtyard">
 <article><h1>About Six Pieces</h1><p>We’re two friends making clothes we’d borrow from each other.</p><a href="#launch">Our first launch <img class="icon" aria-hidden="true" alt="" src="assets/arrow_downward.svg"></a></article>
 </section>
 <section id="launch">
 <article><h1>Our first launch</h1>
 <svg viewBox="0 0 400 350" role="img" aria-label="Concept for a striped pocket tee">
-<defs><pattern id="fabric" patternUnits="userSpaceOnUse" width="155" height="310"><image href="assets/stripe.webp" width="155" height="310"/></pattern></defs>
+<defs><pattern id="fabric" patternUnits="userSpaceOnUse" width="155" height="310"><image href="assets/stripes.webp" width="155" height="310"/></pattern></defs>
 <g stroke="#343735" stroke-width="1.2" fill="url(#fabric)">
 <path d="M150 24Q200 32 250 24L316 48 389 127 328 175 302 149 307 327Q200 335 93 327L98 149 72 175 11 127 84 48Z"/>
 <path fill="#ece1ca" d="M150 24Q200 32 250 24C245 85 155 85 150 24Z"/>
@@ -63,7 +63,7 @@
 </div>
 <div class="announcement">
  <div class="label">
-  <img class="brand-tab" src="assets/logo.png" alt="Six Pieces">
+  <img class="brand-tab" src="assets/logo.webp" alt="Six Pieces">
   <h1>brewing up<br>something soon!</h1>
   <div class="care" aria-hidden="true">
    <svg viewBox="0 0 84 32"><path d="M2 4l5 24h23l5-24M4 11q4-4 7 0t7 0t7 0t8 0M50 26L65 4l15 22Z"/><circle cx="18" cy="19" r="1.5"/></svg>
@@ -75,10 +75,10 @@
 </div>
 </div>
 </main>
-<div id="intro">
+<div id="intro" hidden>
 <div id="board"><div id="tray"></div></div>
 <button id="skip">Skip intro <img class="icon" aria-hidden="true" alt="" src="assets/north_east.svg"></button>
 </div>
 <script src="intro.js"></script>
-<script src="headings.js"></script>
+<!-- Restore headings.js when the launch sections are visible. -->
 </body></html>
